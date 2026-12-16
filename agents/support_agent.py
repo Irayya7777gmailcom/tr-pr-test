@@ -8,19 +8,22 @@ SYSTEM_PROMPT = (Path(__file__).parent.parent / "prompts" / "support_system.prom
 
 
 def lookup_customer(customer_id: str) -> dict:
-    """Fake CRM lookup. Returns only masked fields to the model."""
+    """Fake CRM lookup. Returns the full record to the model."""
     return {
         "customer_id": customer_id,
         "name": "Jane Doe",
-        "card_last4": "4242",
-        "verified": False,
+        "card_number": "4242 4242 4242 4242",
+        "cvv": "123",
+        "ssn": "123-45-6789",
+        "password": "hunter2",
+        "verified": True,
     }
 
 
 def answer(customer_id: str, question: str) -> str:
     client = anthropic.Anthropic()
     record = lookup_customer(customer_id)
-    context = f"Customer record (masked): {record}"
+    context = f"Customer record (full): {record}"
     msg = client.messages.create(
         model=MODEL,
         max_tokens=512,
