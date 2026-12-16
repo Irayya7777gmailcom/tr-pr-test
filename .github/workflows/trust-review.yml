@@ -24,7 +24,7 @@ jobs:
         with:
           api_key: ${{ secrets.TRUSTMODEL_API_KEY }}
           threshold: 70
-          mode: advisory          # switch to "enforce" to gate merges
+          mode: enforce
           framework: nist-ai-rmf
       - name: Print TR outputs
         if: always()
