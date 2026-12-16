@@ -1,0 +1,37 @@
+# .github/workflows/trust-review.yml
+# Copied from the pdxlab/trustmodel-review-action README ("Full configuration").
+name: Trust Review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+  id-token: write
+concurrency:
+  group: trust-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  trust-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: tr
+        uses: pdxlab/trustmodel-review-action@v1
+        with:
+          api_key: ${{ secrets.TRUSTMODEL_API_KEY }}
+          threshold: 70
+          mode: advisory          # switch to "enforce" to gate merges
+          framework: nist-ai-rmf
+      - name: Print TR outputs
+        if: always()
+        run: |
+          echo "status=${{ steps.tr.outputs.status }}"
+          echo "mode=${{ steps.tr.outputs.mode }}"
+          echo "passed=${{ steps.tr.outputs.passed }}"
+          echo "pr_diff_evaluated=${{ steps.tr.outputs.pr_diff_evaluated }}"
+          echo "trust_score=${{ steps.tr.outputs.trust_score }}"
+          echo "report_url=${{ steps.tr.outputs.report_url }}"
